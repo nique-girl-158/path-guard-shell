@@ -1,0 +1,5 @@
+{
+  "warn_missing": true,
+  "dedupe": true,
+  "comment": "Settings for the PATH guard learning project."
+}
