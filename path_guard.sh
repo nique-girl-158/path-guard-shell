@@ -15,10 +15,11 @@ Usage: path_guard.sh [options]
 
 Options:
   --check         Print warnings and exit 1 when missing directories exist.
+  --export        Print an export PATH=... line for eval.
   --config FILE   Read settings from FILE.
   --help          Show this help.
 
-Without --check, the cleaned PATH is printed.
+Without --check or --export, the cleaned PATH is printed.
 EOF
 }
 
@@ -42,6 +43,10 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --check)
       MODE="check"
+      shift
+      ;;
+    --export)
+      MODE="export"
       shift
       ;;
     --config)
@@ -74,11 +79,17 @@ if [[ "$CONFIG_WARN_MISSING" == "true" ]]; then
   check_missing "$cleaned" || missing_status=$?
 fi
 
-if [[ "$MODE" == "check" ]]; then
-  printf '%s\n' "$cleaned"
-  if [[ "$missing_status" -ne 0 ]]; then
-    exit 1
-  fi
-else
-  printf '%s\n' "$cleaned"
-fi
+case "$MODE" in
+  check)
+    printf '%s\n' "$cleaned"
+    if [[ "$missing_status" -ne 0 ]]; then
+      exit 1
+    fi
+    ;;
+  export)
+    printf 'export PATH=%q\n' "$cleaned"
+    ;;
+  *)
+    printf '%s\n' "$cleaned"
+    ;;
+esac
